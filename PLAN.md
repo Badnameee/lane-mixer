@@ -2,15 +2,17 @@
 
 ### Composer:
 - Store notes with timings (ping judge)
-- Handle lane switching at certain points in song (ping metronome)
+- Output each time error on note starts (ping judge)
+- Handle lane switching at certain points in song
 
 ### Music Player
 - Read file
-- Output music time each frame
+- Sync clock with time
 - Handle hit sounds + other audio
 
 ### Judge
 - Store next beat on each lane (from composer)
+  - 2D array for packed notes
 - Get inputs (from controller)
 - Calculate judgement (ping ref)
 
