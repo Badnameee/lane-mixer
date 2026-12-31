@@ -1,0 +1,3 @@
+class Composer:
+
+	def __init__(self) -> None: ...
