@@ -1,3 +1,46 @@
-class Composer:
+from __future__ import annotations
 
-	def __init__(self) -> None: ...
+from typing import TYPE_CHECKING
+
+from pyglet_gamemaker.event_dispatcher import EventDispatcher
+
+from . import SongInfo
+
+if TYPE_CHECKING:
+	from pyglet_gamemaker.types import EventHandler
+
+
+class Composer(EventDispatcher):
+	EVENT_TYPES = ('on_new_note',)
+
+	def __init__(self, **kwargs: EventHandler) -> None:
+
+		self.notes = []
+		self.curr_notes = []
+		self.register_events()
+		self.bind_events()
+
+	def parse_notes(self) -> None:
+		# Parse time by adding segments on each lane
+		self.notes.clear()
+		for lane in SongInfo.data['notes']:
+			self.notes.append([])
+			time = 0
+			for note in lane:
+				time += note * SongInfo.beat_length
+				self.notes[-1].append(time)
+
+	def update(self) -> None:
+		time = SongInfo.clock.time()
+		for lane_num, curr_note in enumerate(self.curr_notes):
+			if self.notes[lane_num][curr_note] - SongInfo.timing_window <= time:
+				self.dispatch_event('on_new_note', lane_num, self.notes[curr_note])
+				self.curr_notes[lane_num] += 1
+
+	def start(self) -> None:
+		self.curr_note = [0] * SongInfo.num_lanes
+
+	def end(self) -> None: ...
+
+	def on_song_load(self) -> None:
+		self.parse_notes()

@@ -1,12 +1,17 @@
-import json
+from __future__ import annotations
 
-import pyglet
+from pathlib import Path
 
-from lib.controller import Controller
-from pyglet_gamemaker.window import Window
-from lib.resources import data_loader
+from lib import SongInfo
+from lib.composer import Composer
+from lib.music_player import MusicPlayer
 
-window = Window()
-with data_loader.file('settings/default.json') as file:
-	keybinds = json.load(file)['keybinds']
-Controller(window, keybinds)
+SongInfo.song_path = Path('HIGH5LANDER.mp3')
+SongInfo.chart_path = Path('HIGH5LANDER.json')
+SongInfo.load_chart()
+music_player = MusicPlayer()
+composer = Composer()
+
+composer.on_song_load()
+music_player.start()
+# composer.start()
