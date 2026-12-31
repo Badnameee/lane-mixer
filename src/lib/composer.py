@@ -18,7 +18,7 @@ class Composer(EventDispatcher):
 		self.notes = []
 		self.curr_notes = []
 		self.register_events()
-		self.bind_events()
+		self.bind_events(**kwargs)
 
 	def parse_notes(self) -> None:
 		# Parse time by adding segments on each lane
@@ -33,12 +33,23 @@ class Composer(EventDispatcher):
 	def update(self) -> None:
 		time = SongInfo.clock.time()
 		for lane_num, curr_note in enumerate(self.curr_notes):
-			if self.notes[lane_num][curr_note] - SongInfo.timing_window <= time:
-				self.dispatch_event('on_new_note', lane_num, self.notes[curr_note])
-				self.curr_notes[lane_num] += 1
+			# No more notes in this lane for this chart
+			if curr_note == -1:
+				continue
+
+			# If passed earliest time to press note
+			if time >= self.notes[lane_num][curr_note] - SongInfo.timing_window:
+				self.dispatch_event('on_new_note', lane_num, self.notes[lane_num][curr_note])
+
+				# Check if more notes
+				if curr_note == len(self.notes[lane_num]) - 1:
+					self.curr_notes[lane_num] = -1
+				else:
+					self.curr_notes[lane_num] += 1
 
 	def start(self) -> None:
-		self.curr_note = [0] * SongInfo.num_lanes
+		self.curr_notes = [0] * SongInfo.num_lanes
+		print(self.notes, self.curr_notes)
 
 	def end(self) -> None: ...
 

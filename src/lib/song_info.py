@@ -25,15 +25,19 @@ class _SongInfo:
 	bpm: float
 	beat_length: float
 	num_lanes: int
+	offset: float
+	timing_window: float
 
 	def load_chart(self) -> None:
 		with data_loader.file(('charts' / SongInfo.chart_path).as_posix()) as file:
-			SongInfo.data = data = json.load(file)
+			self.data = data = json.load(file)
 
-			SongInfo.name = data['name']
-			SongInfo.bpm = data['bpm']
-			SongInfo.beat_length = 60 / self.bpm
-			SongInfo.num_lanes = data['lanes']
+			self.name = data['name']
+			self.bpm = data['bpm']
+			self.beat_length = 60000 / self.bpm # in ms
+			self.num_lanes = data['lanes']
+			self.offset = data['offset']
+			self.timing_window = data['timingWindow']
 
 
 SongInfo = _SongInfo()

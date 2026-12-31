@@ -1,0 +1,11 @@
+{
+	"name": "HIGH5LANDER",
+	"bpm": 172,
+	"lanes": 1,
+	"offset": 147,
+	"timingWindow": 100,
+	"notes": [
+		[1, 1, 2]
+	],
+	"switchWarning": 500
+}
