@@ -17,16 +17,14 @@ def on_new_note(lane_num: int, note: float) -> None:
 def update(dt: float) -> None:
 	composer.update()
 
-
-SongInfo.song_path = Path('HIGH5LANDER.mp3')
-SongInfo.chart_path = Path('HIGH5LANDER.json')
-SongInfo.load_chart()
 music_player = MusicPlayer()
 composer = Composer(on_new_note=on_new_note)
 
-composer.on_song_load()
-music_player.start()
-composer.start()
+SongInfo.load_song(Path('HIGH5LANDER.mp3'))
+SongInfo.load_chart(Path('HIGH5LANDER.json'))
+
+music_player.on_start()
+composer.on_start()
 
 pyglet.clock.schedule_interval(update, 1/600)
 pyglet.app.run()

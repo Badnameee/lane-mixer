@@ -22,10 +22,10 @@ class Controller(EventDispatcher):
 		self.register_events()
 		self.bind_events(**kwargs)
 
-	def start(self) -> None:
+	def on_start(self) -> None:
 		self.referee.push_handlers(self.on_key_press)
 
-	def end(self) -> None:
+	def on_end(self) -> None:
 		self.referee.remove(self.on_key_press)
 
 	def on_key_press(self, symbol: int, modifiers: int) -> bool:

@@ -4,6 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from pyglet_gamemaker.event_dispatcher import EventDispatcher
+
 from .resources import data_loader
 
 if TYPE_CHECKING:
@@ -14,7 +16,9 @@ if TYPE_CHECKING:
 
 
 @dataclass(init=False)
-class _SongInfo:
+class _SongInfo(EventDispatcher):
+	EVENT_TYPES = 'on_song_load', 'on_chart_load'
+
 	song_path: Path
 	chart_path: Path
 	data: dict[Any, Any]
@@ -28,16 +32,25 @@ class _SongInfo:
 	offset: float
 	timing_window: float
 
-	def load_chart(self) -> None:
-		with data_loader.file(('charts' / SongInfo.chart_path).as_posix()) as file:
+	def __init__(self) -> None:
+		self.register_events()
+
+	def load_song(self, song_path: Path) -> None:
+		self.song_path = song_path
+		self.dispatch_event('on_song_load')
+
+	def load_chart(self, chart_path: Path) -> None:
+		self.chart_path = chart_path
+		with data_loader.file(('charts' / chart_path).as_posix()) as file:
 			self.data = data = json.load(file)
 
 			self.name = data['name']
 			self.bpm = data['bpm']
-			self.beat_length = 60000 / self.bpm # in ms
+			self.beat_length = 60000 / self.bpm  # in ms
 			self.num_lanes = data['lanes']
 			self.offset = data['offset']
 			self.timing_window = data['timingWindow']
+		self.dispatch_event('on_chart_load')
 
 
 SongInfo = _SongInfo()

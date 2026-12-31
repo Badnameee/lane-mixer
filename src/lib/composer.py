@@ -17,6 +17,9 @@ class Composer(EventDispatcher):
 
 		self.notes = []
 		self.curr_notes = []
+
+		# Add events
+		SongInfo.bind_events(on_chart_load=self.on_chart_load)
 		self.register_events()
 		self.bind_events(**kwargs)
 
@@ -47,11 +50,11 @@ class Composer(EventDispatcher):
 				else:
 					self.curr_notes[lane_num] += 1
 
-	def start(self) -> None:
+	def on_start(self) -> None:
 		self.curr_notes = [0] * SongInfo.num_lanes
 		print(self.notes, self.curr_notes)
 
-	def end(self) -> None: ...
+	def on_end(self) -> None: ...
 
-	def on_song_load(self) -> None:
+	def on_chart_load(self) -> None:
 		self.parse_notes()
