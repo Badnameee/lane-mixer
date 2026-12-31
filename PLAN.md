@@ -1,0 +1,27 @@
+# A vsrg with switching lanes
+
+### Composer:
+- Store notes with timings (ping judge)
+- Handle lane switching at certain points in song (ping metronome)
+
+### Music Player
+- Read file
+- Output music time each frame
+- Handle hit sounds + other audio
+
+### Judge
+- Store next beat on each lane (from composer)
+- Get inputs (from controller)
+- Calculate judgement (ping ref)
+
+### Controller
+- Get user input (ping judge)
+
+### Ref
+- Hold all components
+- Start/end level (ping all, from music player)
+- Calculate stats from judgements (from judge)
+  - acc, combo, etc.
+
+### Display
+- This is the main scene, so it will hold ref and display things
