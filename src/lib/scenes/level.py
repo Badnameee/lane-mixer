@@ -1,4 +1,3 @@
-import pyglet_gamemaker
 from pyglet_gamemaker import Scene
 
 class Level(Scene):
