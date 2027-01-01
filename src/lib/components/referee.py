@@ -161,5 +161,5 @@ class Referee(EventDispatcher):
 		pyglet.clock.schedule_interval(self.update, self.UPDATE_DT)
 
 	def pause(self) -> None:  # noqa: D102
-		self.dispatch_event('on_pause')
 		pyglet.clock.unschedule(self.update)
+		self.dispatch_event('on_pause')

@@ -51,6 +51,51 @@ class Level(Scene):
 		self.ref = Referee(self.window)
 		self.ref.push_handlers(self)
 
+		self.height_above_judgement_bar = (
+			1 - Settings.judgement_bar_height_scale
+		) * self.window.height
+		self.note_speed = Settings.note_speed_const / Settings.note_speed_scale
+		self.note_width = (
+			Settings.note_width_scale * Settings.note_width_const * self.window.width
+		)
+		self.note_height = (
+			Settings.note_height_scale * Settings.note_height_const * self.window.height
+		)
+		self.notes = []
+		self.note_templates = []
+		self.cab = []
+
+		# Create judgement bar
+		self.judgement_bar = Rect(
+			'JudgementBar',
+			self.window.width / 2,
+			Settings.judgement_bar_height_scale * self.window.height,
+			0,
+			2,
+			colors.GRAY,
+			scene=self,
+			anchor=('.5', '.5'),
+		)
+
+		# Create stat meters
+		self.combo_meter = Text(
+			'ComboMeter',
+			'0',
+			self.window.width / 2,
+			self.window.height * 3 / 4,
+			scene=self,
+			anchor=('.5', '.5'),
+			font_info=(None, 40),
+		)
+		self.acc_meter = Text(
+			'AccMeter',
+			'100%',
+			self.window.width / 2,
+			self.window.height * 1 / 2,
+			scene=self,
+			anchor=('.5', '.5'),
+		)
+
 	def set_note_y(self, note: SkinlessNote) -> None:
 		"""Set y position of given note."""
 		note.y = (
@@ -115,17 +160,6 @@ class Level(Scene):
 
 		self.notes = [{} for _ in range(SongInfo.num_lanes)]
 
-		self.height_above_judgement_bar = (
-			1 - Settings.judgement_bar_height_scale
-		) * self.window.height
-		self.note_speed = Settings.note_speed_const / Settings.note_speed_scale
-		self.note_width = (
-			Settings.note_width_scale * Settings.note_width_const * self.window.width
-		)
-		self.note_height = (
-			Settings.note_height_scale * Settings.note_height_const * self.window.height
-		)
-
 		self.note_templates = [
 			functools.partial(
 				SkinlessNote,
@@ -140,7 +174,7 @@ class Level(Scene):
 		]
 
 		# Create cab
-		self.cab = []
+		self.cab.clear()
 		for lane_num in range(SongInfo.num_lanes):
 			self.cab.append([])
 			# Left side
@@ -170,21 +204,10 @@ class Level(Scene):
 				)
 			)
 
-		# Create judgement bar
-		self.judgement_bar = Rect(
-			'JudgementBar',
-			self.window.width / 2,
-			Settings.judgement_bar_height_scale * self.window.height,
-			self.cab[-1][-1].x - self.cab[0][0].x,
-			2,
-			colors.GRAY,
-			scene=self,
-			anchor=('.5', '.5'),
-		)
-
-		# Create combo meter
-		self.combo_meter = Text('ComboMeter', '0', self.window.width/2, self.window.height * 3/4, scene=self, anchor=('.5', '.5'), font_info=(None, 40))
-		self.acc_meter = Text('AccMeter', '100%', self.window.width/2, self.window.height * 1/2, scene=self, anchor=('.5', '.5'))
+		# Reset already created objects
+		self.judgement_bar.width = self.cab[-1][-1].x - self.cab[0][0].x
+		self.combo_meter.text = '0'
+		self.acc_meter.text = '100%'
 
 	def disable(self) -> None:  # noqa: D102
 		self.ref.end()
