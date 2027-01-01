@@ -7,12 +7,16 @@ from .. import Referee, SongInfo, judgement
 
 class Level(Scene):
 	"""Scene for when playing a level."""
+
 	def initialize(self) -> None:  # noqa: D102
 		self.ref = Referee(self.window)
 		self.ref.push_handlers(self)
 
-	def on_new_note(self, lane_num: int, note: float) -> None:  # noqa: D102
-		print(f'Note @ ~{SongInfo.clock.time()}: {lane_num}, {note}')
+	def on_note_visual_enter(self, lane_num: int, note: float) -> None:  # noqa: D102
+		print(f'Note Visible @ ~{SongInfo.clock.time()}: {lane_num}, {note}')
+
+	def on_note_visual_exit(self, lane_num: int, note: float) -> None:  # noqa: D102
+		print(f'Note Invisible @ ~{SongInfo.clock.time()}: {lane_num}, {note}')
 
 	def on_hit(  # noqa: D102
 		self, judgement: judgement.Judgement, time: float, lane_num: int, note: float

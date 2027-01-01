@@ -128,6 +128,12 @@ class Referee(EventDispatcher):
 	def _on_note_exit(self, lane_num: int, note: float) -> None:
 		self.dispatch_event('on_note_exit', lane_num, note)
 
+	def _on_note_visual_enter(self, lane_num: int, note: float) -> None:
+		self.dispatch_event('on_note_visual_enter', lane_num, note)
+
+	def _on_note_visual_exit(self, lane_num: int, note: float) -> None:
+		self.dispatch_event('on_note_visual_exit', lane_num, note)
+
 	def _on_note_press(self, lane_num: int) -> None:
 		self.dispatch_event('on_note_press', lane_num)
 

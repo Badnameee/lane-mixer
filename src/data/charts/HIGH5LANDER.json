@@ -5,7 +5,7 @@
 	"offset": 147,
 	"timingWindow": [25, 50, 100, 250],
 	"notes": [
-		[1, 1, 2]
+		[1, 1, 2, 10]
 	],
 	"switchWarning": 500
 }

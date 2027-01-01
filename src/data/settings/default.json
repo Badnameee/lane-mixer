@@ -1,4 +1,8 @@
 {
 	"keybinds": [97, 115, 59, 39],
-	"ghostNotes": false
+	"ghostNotes": false,
+	"noteSpeedScale": 1,
+	"noteWidthScale": 1,
+	"noteHeightScale": 1,
+	"judgementBarHeightScale": 0.2
 }
