@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING  # isort: skip
 
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
+from lib import judgement
+
 from . import SongInfo
 
 if TYPE_CHECKING:
@@ -41,7 +43,7 @@ class Composer(EventDispatcher):
 				continue
 
 			# If passed earliest time to press note
-			if time >= self.notes[lane_num][curr_note] - SongInfo.timing_window:
+			if time >= self.notes[lane_num][curr_note] - SongInfo.timing_window[judgement.Judgement.MISS]:
 				self.dispatch_event(
 					'_on_new_note', lane_num, self.notes[lane_num][curr_note]
 				)
@@ -59,7 +61,7 @@ class Composer(EventDispatcher):
 				continue
 
 			# If passed latest time to press note
-			if time >= self.notes[lane_num][curr_note] + SongInfo.timing_window:
+			if time >= self.notes[lane_num][curr_note] + SongInfo.timing_window[judgement.Judgement.MISS]:
 				self.dispatch_event(
 					'_on_passed_note', lane_num, self.notes[lane_num][curr_note]
 				)

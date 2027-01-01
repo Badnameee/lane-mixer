@@ -30,7 +30,7 @@ class _SongInfo(EventDispatcher):
 	beat_length: float
 	num_lanes: int
 	offset: float
-	timing_window: float
+	timing_window: list[float]
 
 	def __init__(self) -> None:
 		self.register_events()

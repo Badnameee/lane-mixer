@@ -3,7 +3,7 @@
 	"bpm": 172,
 	"lanes": 1,
 	"offset": 147,
-	"timingWindow": 100,
+	"timingWindow": [25, 50, 100, 250],
 	"notes": [
 		[1, 1, 2]
 	],

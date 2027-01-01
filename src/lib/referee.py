@@ -7,17 +7,31 @@ from typing import TYPE_CHECKING
 import pyglet
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
-from . import Composer, Controller, Judge, MusicPlayer, Settings, SongInfo
+from . import Composer, Controller, Judge, MusicPlayer, Settings, SongInfo, judgement
 
 if TYPE_CHECKING:
 	from pyglet_gamemaker import Window
 
 
 class Referee(EventDispatcher):
+	
+	#* CONSTS
 	EVENT_TYPES: tuple[str, ...] = 'on_start', 'on_end', 'on_pause', 'on_resume', 'on_update'
 	EVENT_TYPES = EVENT_TYPES + tuple(event.removeprefix('_') for event in itertools.chain(Composer.EVENT_TYPES, Controller.EVENT_TYPES, Judge.EVENT_TYPES))
 	
 	UPDATE_DT = 1 / 600
+
+	#* Instance vars
+	music_player: MusicPlayer
+	composer: Composer
+	controller: Controller
+	judge: Judge
+
+	judgements: list[judgement.Judgement]
+	timings: list[float]
+	acc: float
+	combo: float
+	max_combo: float
 
 	def __init__(self, window: Window) -> None:
 
@@ -49,15 +63,14 @@ class Referee(EventDispatcher):
 
 	def calculate_stats(self) -> None:
 		total_acc = 0
-		for judgement in self.judgements:
-			if judgement == 'Perfect':
-				total_acc += 100
+		for curr_judgement in self.judgements:
+			total_acc += judgement.acc[curr_judgement]
 		self.acc = total_acc / len(self.judgements)
 		print(self.acc)
 
 		self.max_combo = max(self.max_combo, self.combo)
 
-	def _on_hit(self, judgement: str, time: float, lane_num: int, note: float) -> None:
+	def _on_hit(self, judgement: judgement.Judgement, time: float, lane_num: int, note: float) -> None:
 		self.judgements.append(judgement)
 		self.timings.append(time - note)
 		self.calculate_stats()
@@ -65,7 +78,7 @@ class Referee(EventDispatcher):
 		self.dispatch_event('on_hit', judgement, time, lane_num, note)
 
 	def _on_miss(self, lane_num: int, note: float) -> None:
-		self.judgements.append('Miss')
+		self.judgements.append(judgement.Judgement.MISS)
 		self.calculate_stats()
 
 		self.dispatch_event('on_miss', lane_num, note)
