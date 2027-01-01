@@ -31,8 +31,7 @@ class Judge(EventDispatcher):
 			return
 
 		# For now assume perfect if within error
-		self.dispatch_event('on_hit', 'Perfect', lane_num, self.note_queue[lane_num])
-		self.note_queue[lane_num].popleft()
+		self.dispatch_event('on_hit', 'Perfect', time, lane_num, self.note_queue[lane_num].popleft())
 
 	def on_chart_load(self) -> None:
 		self.note_queue = [deque() for _ in range(SongInfo.num_lanes)]
@@ -41,6 +40,7 @@ class Judge(EventDispatcher):
 		self.note_queue[lane_num].append(note)
 
 	def on_passed_note(self, lane_num: int, note: float) -> None:
-		if self.note_queue[lane_num][0] == note:
+		# Remove/miss note only if not pressed already
+		if self.note_queue[lane_num] and self.note_queue[lane_num][0] == note:
 			self.note_queue[lane_num].popleft()
 			self.dispatch_event('on_miss', lane_num, note)

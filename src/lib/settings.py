@@ -4,6 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from .resources import data_loader
+
 if TYPE_CHECKING:
 	from pathlib import Path
 	from typing import Any
@@ -15,8 +17,9 @@ class _Settings:
 	_settings: dict[Any, Any]
 	keybinds: list[int]
 
-	def load(self) -> None:
-		with open(('settings' / self.path).as_posix()) as file:
+	def load(self, path: Path) -> None:
+		self.path = 'settings' / path
+		with data_loader.file(self.path.as_posix()) as file:
 			self._settings = settings = json.load(file)
 			self.keybinds = settings['keybinds']
 

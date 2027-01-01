@@ -31,7 +31,7 @@ class Composer(EventDispatcher):
 				time += note * SongInfo.beat_length
 				self.notes[-1].append(time)
 
-	def update(self) -> None:
+	def on_update(self) -> None:
 		time = SongInfo.clock.time()
 
 		# Update for new notes

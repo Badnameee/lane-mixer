@@ -3,43 +3,39 @@ from __future__ import annotations
 from pathlib import Path
 
 import pyglet
+from pyglet_gamemaker import Window
 
 from lib import SongInfo
-from lib.composer import Composer
-from lib.music_player import MusicPlayer
-from lib.judge import Judge
+from lib.referee import Referee
+from lib.scenes.level import Level
+from lib.settings import Settings
 
 
 def on_new_note(lane_num: int, note: float) -> None:
-	print(f'Note @ {SongInfo.clock.time()}: {lane_num}, {note}')
+	print(f'Note @ ~{SongInfo.clock.time()}: {lane_num}, {note}')
 
-def on_hit(lane_num: int, note: float) -> None:
-	print(f'Hit @ {SongInfo.clock.time()}: {lane_num}, {note}')
+
+def on_hit(judgement: str, time: float, lane_num: int, note: float) -> None:
+	print(f'Hit @ {time} ({judgement}): {lane_num}, {note}')
+
 
 def on_miss(lane_num: int, note: float) -> None:
-	print(f'Miss @ {SongInfo.clock.time()}: {lane_num}, {note}')
-
-def on_blank_press(lane_num: int, note: float) -> None:
-	print(f'Blank @ {SongInfo.clock.time()}: {lane_num}, {note}')
+	print(f'Miss @ ~{SongInfo.clock.time()}: {lane_num}, {note}')
 
 
-def update(dt: float) -> None:
-	composer.update()
+def on_blank_press(lane_num: int) -> None:
+	print(f'Blank @ ~{SongInfo.clock.time()}: {lane_num}')
 
-music_player = MusicPlayer()
-composer = Composer()
-judge = Judge()
 
-composer.push_handlers(on_new_note)
-composer.push_handlers(judge.on_new_note, judge.on_passed_note)
-judge.push_handlers(on_hit, on_miss, on_blank_press)
+window = Window()
+window.add_scene(Level('test'))
 
-SongInfo.load_song(Path('HIGH5LANDER.mp3'))
-SongInfo.load_chart(Path('HIGH5LANDER.json'))
+Settings.load(Path('default.json'))
 
-music_player.on_start()
-composer.on_start()
-judge.on_start()
+ref = Referee(window)
+ref.composer.push_handlers(on_new_note)
+ref.judge.push_handlers(on_hit, on_miss, on_blank_press)
 
-pyglet.clock.schedule_interval(update, 1/600)
-pyglet.app.run()
+ref.load()
+ref.start()
+window.run()
