@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -13,13 +14,9 @@ if TYPE_CHECKING:
 
 
 class Referee(EventDispatcher):
-	EVENT_TYPES = (
-		('on_start', 'on_end', 'on_pause', 'on_resume', 'on_update')
-		+ Composer.EVENT_TYPES
-		+ Controller.EVENT_TYPES
-		+ Judge.EVENT_TYPES
-	)
-
+	EVENT_TYPES: tuple[str, ...] = 'on_start', 'on_end', 'on_pause', 'on_resume', 'on_update'
+	EVENT_TYPES = EVENT_TYPES + tuple(event.removeprefix('_') for event in itertools.chain(Composer.EVENT_TYPES, Controller.EVENT_TYPES, Judge.EVENT_TYPES))
+	
 	UPDATE_DT = 1 / 600
 
 	def __init__(self, window: Window) -> None:
@@ -36,9 +33,9 @@ class Referee(EventDispatcher):
 		self.push_handlers(self.composer)
 		self.push_handlers(self.controller)
 		self.push_handlers(self.judge)
-		self.composer.push_handlers(on_new_note=self._on_new_note, on_passed_note=self._on_passed_note)
-		self.controller.push_handlers(on_note_press=self._on_note_press)
-		self.judge.push_handlers(on_hit=self._on_hit, on_miss=self._on_miss, on_blank_press=self._on_blank_press)
+		self.composer.push_handlers(self)
+		self.controller.push_handlers(self)
+		self.judge.push_handlers(self)
 
 		# Create stats
 		self.judgements = []

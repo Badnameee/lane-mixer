@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 
 class Controller(EventDispatcher):
-	EVENT_TYPES = ('on_note_press',)
+	EVENT_TYPES = ('_on_note_press',)
 
 	def __init__(self, window: Window, keybinds: list[int]) -> None:
 		self.window = window
@@ -26,6 +26,6 @@ class Controller(EventDispatcher):
 	def on_key_press(self, symbol: int, modifiers: int) -> bool:
 		for lane_num, key in enumerate(self.keybinds):
 			if symbol == key:
-				self.dispatch_event('on_note_press', lane_num)
+				self.dispatch_event('_on_note_press', lane_num)
 				return True
 		return False

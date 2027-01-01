@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 
 class Composer(EventDispatcher):
-	EVENT_TYPES = ('on_new_note', 'on_passed_note')
+	EVENT_TYPES = ('_on_new_note', '_on_passed_note')
 
 	def __init__(self) -> None:
 		self.notes = []
@@ -43,7 +43,7 @@ class Composer(EventDispatcher):
 			# If passed earliest time to press note
 			if time >= self.notes[lane_num][curr_note] - SongInfo.timing_window:
 				self.dispatch_event(
-					'on_new_note', lane_num, self.notes[lane_num][curr_note]
+					'_on_new_note', lane_num, self.notes[lane_num][curr_note]
 				)
 
 				# Check if more notes
@@ -61,7 +61,7 @@ class Composer(EventDispatcher):
 			# If passed latest time to press note
 			if time >= self.notes[lane_num][curr_note] + SongInfo.timing_window:
 				self.dispatch_event(
-					'on_passed_note', lane_num, self.notes[lane_num][curr_note]
+					'_on_passed_note', lane_num, self.notes[lane_num][curr_note]
 				)
 
 				# Check if more notes

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class Judge(EventDispatcher):
-	EVENT_TYPES = 'on_hit', 'on_miss', 'on_blank_press'
+	EVENT_TYPES = '_on_hit', '_on_miss', '_on_blank_press'
 
 	def __init__(self) -> None:
 		self.note_queue = []
@@ -29,12 +29,12 @@ class Judge(EventDispatcher):
 
 		# No notes, blank press
 		if len(self.note_queue[lane_num]) == 0:
-			self.dispatch_event('on_blank_press', lane_num)
+			self.dispatch_event('_on_blank_press', lane_num)
 			return
 
 		# For now assume perfect if within error
 		self.dispatch_event(
-			'on_hit', 'Perfect', time, lane_num, self.note_queue[lane_num].popleft()
+			'_on_hit', 'Perfect', time, lane_num, self.note_queue[lane_num].popleft()
 		)
 
 	def on_chart_load(self) -> None:
@@ -47,4 +47,4 @@ class Judge(EventDispatcher):
 		# Remove/miss note only if not pressed already
 		if self.note_queue[lane_num] and self.note_queue[lane_num][0] == note:
 			self.note_queue[lane_num].popleft()
-			self.dispatch_event('on_miss', lane_num, note)
+			self.dispatch_event('_on_miss', lane_num, note)
