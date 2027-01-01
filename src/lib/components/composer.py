@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING  # isort: skip
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
 from .. import Settings, SongInfo, judgement
+from ..note import Note
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
@@ -14,8 +15,10 @@ class Composer(EventDispatcher):
 	"""Component responsible for create the notes from chart data and dispatching new/passed note events to the judge.
 
 	Dispatches:
-	- `_on_note_enter(lane_num, note)`: When note enters pressable range
-	- `_on_note_exit(lane_num, note)`: When note exits pressable range
+	- `_on_note_enter(note)`: When note enters pressable range
+	- `_on_note_exit(note)`: When note exits pressable range
+	- `_on_note_visual_enter(note)`: When note enters visiblility
+	- `_on_note_visual_exit(note)`: When note exits invisiblility
 
 	Handles:
 	- `.on_start()`
@@ -33,7 +36,7 @@ class Composer(EventDispatcher):
 	)
 
 	#* Instance vars
-	notes: list[list[float]]
+	notes: list[list[Note]]
 	"""Holds notes for each lane, 2D array"""
 	enter_note_nums: list[int]
 	"""Holds indices pointing to the next note to enter pressable range"""
@@ -59,12 +62,12 @@ class Composer(EventDispatcher):
 		"""Parse notes from chart data."""
 		# Parse time by adding segments on each lane
 		self.notes.clear()
-		for lane in SongInfo.data['notes']:
+		for lane_num, lane in enumerate(SongInfo.data['notes']):
 			self.notes.append([])
 			time = 0
-			for note in lane:
+			for note_num, note in enumerate(lane):
 				time += note * SongInfo.beat_length
-				self.notes[-1].append(time)
+				self.notes[-1].append(Note(lane_num, note_num, time))
 
 		# Calculate timings for visuals
 		self.visual_above = Settings.note_speed_const / Settings.note_speed_scale
@@ -96,7 +99,7 @@ class Composer(EventDispatcher):
 			# If can advance
 			while curr_note != -1 and advance_note_num(time, lane_num, curr_note):
 				self.dispatch_event(
-					event_name, lane_num, self.notes[lane_num][curr_note]
+					event_name, self.notes[lane_num][curr_note]
 				)
 
 				# Check if more notes
@@ -117,7 +120,7 @@ class Composer(EventDispatcher):
 	) -> bool:
 		return (
 			time
-			>= self.notes[lane_num][curr_note]
+			>= self.notes[lane_num][curr_note].time
 			- SongInfo.timing_window[judgement.Judgement.MISS]
 		)
 
@@ -127,7 +130,7 @@ class Composer(EventDispatcher):
 		lane_num: int,
 		curr_note: int,
 	) -> bool:
-		return time >= self.notes[lane_num][curr_note] + SongInfo.timing_window[judgement.Judgement.MISS]  # fmt: skip
+		return time >= self.notes[lane_num][curr_note].time + SongInfo.timing_window[judgement.Judgement.MISS]  # fmt: skip
 
 	def advance_visual_enter_note_nums(  # noqa: D102
 		self,
@@ -135,7 +138,7 @@ class Composer(EventDispatcher):
 		lane_num: int,
 		curr_note: int,
 	) -> bool:
-		return time >= self.notes[lane_num][curr_note] - self.visual_above
+		return time >= self.notes[lane_num][curr_note].time - self.visual_above
 
 	def advance_visual_exit_note_nums(  # noqa: D102
 		self,
@@ -143,7 +146,7 @@ class Composer(EventDispatcher):
 		lane_num: int,
 		curr_note: int,
 	) -> bool:
-		return time >= self.notes[lane_num][curr_note] + self.visual_below
+		return time >= self.notes[lane_num][curr_note].time + self.visual_below
 
 	##### End 																					#####
 

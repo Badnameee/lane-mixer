@@ -8,6 +8,7 @@ import pyglet
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
 from .. import Settings, SongInfo, judgement
+from ..note import Note
 from . import Composer, Controller, Judge, MusicPlayer
 
 if TYPE_CHECKING:
@@ -109,31 +110,35 @@ class Referee(EventDispatcher):
 				self.combo = 0
 
 	def _on_hit(
-		self, judgement: judgement.Judgement, time: float, lane_num: int, note: float
+		self,
+		judgement: judgement.Judgement,
+		time: float,
+		diff: float,
+		note: Note,
 	) -> None:
 		self.judgements.append(judgement)
-		self.timings.append(time - note)
+		self.timings.append(time)
 		self.calculate_stats()
 
-		self.dispatch_event('on_hit', judgement, time, lane_num, note)
+		self.dispatch_event('on_hit', judgement, time, diff, note)
 
-	def _on_miss(self, lane_num: int, note: float) -> None:
+	def _on_miss(self, note: Note) -> None:
 		self.judgements.append(judgement.Judgement.MISS)
 		self.calculate_stats()
 
-		self.dispatch_event('on_miss', lane_num, note)
+		self.dispatch_event('on_miss', note)
 
-	def _on_note_enter(self, lane_num: int, note: float) -> None:
-		self.dispatch_event('on_note_enter', lane_num, note)
+	def _on_note_enter(self, note: Note) -> None:
+		self.dispatch_event('on_note_enter', note)
 
-	def _on_note_exit(self, lane_num: int, note: float) -> None:
-		self.dispatch_event('on_note_exit', lane_num, note)
+	def _on_note_exit(self, note: Note) -> None:
+		self.dispatch_event('on_note_exit', note)
 
-	def _on_note_visual_enter(self, lane_num: int, note: float) -> None:
-		self.dispatch_event('on_note_visual_enter', lane_num, note)
+	def _on_note_visual_enter(self, note: Note) -> None:
+		self.dispatch_event('on_note_visual_enter', note)
 
-	def _on_note_visual_exit(self, lane_num: int, note: float) -> None:
-		self.dispatch_event('on_note_visual_exit', lane_num, note)
+	def _on_note_visual_exit(self, note: Note) -> None:
+		self.dispatch_event('on_note_visual_exit', note)
 
 	def _on_note_press(self, lane_num: int) -> None:
 		self.dispatch_event('on_note_press', lane_num)

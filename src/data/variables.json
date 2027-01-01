@@ -1,5 +1,5 @@
 {
 	"noteSpeedConst": 3000,
-	"noteWidthConst": 150,
-	"noteHeightConst": 25
+	"noteWidthConst": 0.07,
+	"noteHeightConst": 0.02
 }

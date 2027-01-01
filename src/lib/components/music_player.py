@@ -44,7 +44,7 @@ class MusicPlayer:
 		# Not playing but song loaded, means waiting for offset
 		# 	Calculate offset and return negative time
 		if self.player.source is not None:
-			return (time.perf_counter() - self.start_time) * 1000 - SongInfo.offset
+			return (time.perf_counter() - self.start_time) * 1000
 		# Edge case (song not even loaded)
 		return 0
 
