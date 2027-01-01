@@ -1,18 +1,20 @@
 from __future__ import annotations
 
 from collections import deque
-from typing import TYPE_CHECKING
+
+from typing import TYPE_CHECKING  # isort: skip
 
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
 from . import SongInfo
 
 if TYPE_CHECKING:
-	from .composer import Composer
+	...
 
 
 class Judge(EventDispatcher):
 	EVENT_TYPES = 'on_hit', 'on_miss', 'on_blank_press'
+
 	def __init__(self) -> None:
 		self.note_queue = []
 
@@ -31,7 +33,9 @@ class Judge(EventDispatcher):
 			return
 
 		# For now assume perfect if within error
-		self.dispatch_event('on_hit', 'Perfect', time, lane_num, self.note_queue[lane_num].popleft())
+		self.dispatch_event(
+			'on_hit', 'Perfect', time, lane_num, self.note_queue[lane_num].popleft()
+		)
 
 	def on_chart_load(self) -> None:
 		self.note_queue = [deque() for _ in range(SongInfo.num_lanes)]

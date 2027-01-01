@@ -1,12 +1,22 @@
 from __future__ import annotations
 
-from .song_info import SongInfo # isort: skip
-from . import controller, music_player, resources, scenes
+from .settings import Settings  # isort: skip
+from .song_info import SongInfo  # isort: skip
+from . import resources, scenes
+from .composer import Composer
+from .controller import Controller
+from .judge import Judge
+from .music_player import MusicPlayer
+from .referee import Referee
 
 __all__ = [
-	'controller',
-	'music_player',
+	'Settings',
+	'SongInfo',
 	'resources',
 	'scenes',
-	'SongInfo',
+	'Controller',
+	'Composer',
+	'Judge',
+	'MusicPlayer',
+	'Referee',
 ]

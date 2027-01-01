@@ -18,8 +18,8 @@ class Composer(EventDispatcher):
 		self.head_notes = []
 		self.tail_notes = []
 
-		SongInfo.push_handlers(on_chart_load=self.on_chart_load)
 		self.register_events()
+		SongInfo.push_handlers(on_chart_load=self.on_chart_load)
 
 	def parse_notes(self) -> None:
 		# Parse time by adding segments on each lane

@@ -29,7 +29,9 @@ class MusicPlayer:
 
 	def on_start(self) -> None:
 		self.start_time = time.perf_counter()
-		pyglet.clock.schedule_once(lambda dt: self.player.play(), SongInfo.offset / 1000)
+		pyglet.clock.schedule_once(
+			lambda dt: self.player.play(), SongInfo.offset / 1000
+		)
 
 	def on_end(self) -> None:
 		self.player.next_source()

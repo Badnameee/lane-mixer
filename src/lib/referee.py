@@ -6,19 +6,21 @@ from typing import TYPE_CHECKING
 import pyglet
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
-from . import SongInfo
-from .composer import Composer
-from .controller import Controller
-from .judge import Judge
-from .music_player import MusicPlayer
-from .settings import Settings
+from . import Composer, Controller, Judge, MusicPlayer, Settings, SongInfo
 
 if TYPE_CHECKING:
 	from pyglet_gamemaker import Window
 
 
 class Referee(EventDispatcher):
-	EVENT_TYPES = 'on_start', 'on_end', 'on_pause', 'on_update'
+	EVENT_TYPES = (
+		('on_start', 'on_end', 'on_pause', 'on_resume', 'on_update')
+		+ Composer.EVENT_TYPES
+		+ Controller.EVENT_TYPES
+		+ Judge.EVENT_TYPES
+	)
+
+	UPDATE_DT = 1 / 600
 
 	def __init__(self, window: Window) -> None:
 
@@ -30,13 +32,13 @@ class Referee(EventDispatcher):
 
 		# Handle events
 		self.register_events()
-		self.composer.push_handlers(self.judge)
-		self.controller.push_handlers(self.judge)
-		self.judge.push_handlers(self)
 		self.push_handlers(self.music_player)
 		self.push_handlers(self.composer)
 		self.push_handlers(self.controller)
 		self.push_handlers(self.judge)
+		self.composer.push_handlers(on_new_note=self._on_new_note, on_passed_note=self._on_passed_note)
+		self.controller.push_handlers(on_note_press=self._on_note_press)
+		self.judge.push_handlers(on_hit=self._on_hit, on_miss=self._on_miss, on_blank_press=self._on_blank_press)
 
 		# Create stats
 		self.judgements = []
@@ -58,24 +60,46 @@ class Referee(EventDispatcher):
 
 		self.max_combo = max(self.max_combo, self.combo)
 
-	def on_hit(self, judgement: str, time: float, lane_num: int, note: float) -> None:
+	def _on_hit(self, judgement: str, time: float, lane_num: int, note: float) -> None:
 		self.judgements.append(judgement)
 		self.timings.append(time - note)
 		self.calculate_stats()
+		
+		self.dispatch_event('on_hit', judgement, time, lane_num, note)
 
-	def on_miss(self, lane_num: int, note: float) -> None:
+	def _on_miss(self, lane_num: int, note: float) -> None:
 		self.judgements.append('Miss')
 		self.calculate_stats()
+
+		self.dispatch_event('on_miss', lane_num, note)
+
+	def _on_new_note(self, lane_num: int, note: float) -> None:
+		self.dispatch_event('on_new_note', lane_num, note)
+
+	def _on_passed_note(self, lane_num: int, note: float) -> None:
+		self.dispatch_event('on_passed_note', lane_num, note)
+
+	def _on_note_press(self, lane_num: int) -> None:
+		self.dispatch_event('on_note_press', lane_num)
+
+	def _on_blank_press(self, lane_num: int) -> None:
+		self.dispatch_event('on_blank_press', lane_num)
 
 	def update(self, dt: float) -> None:
 		self.dispatch_event('on_update')
 
 	def start(self) -> None:
 		self.dispatch_event('on_start')
-		pyglet.clock.schedule_interval(self.update, 1 / 600)
+		pyglet.clock.schedule_interval(self.update, self.UPDATE_DT)
 
 	def end(self) -> None:
 		self.dispatch_event('on_end')
+		pyglet.clock.unschedule(self.update)
+
+	def resume(self) -> None:
+		self.dispatch_event('on_resume')
+		pyglet.clock.schedule_interval(self.update, self.UPDATE_DT)
 
 	def pause(self) -> None:
 		self.dispatch_event('on_pause')
+		pyglet.clock.unschedule(self.update)
