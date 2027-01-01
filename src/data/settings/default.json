@@ -1,3 +1,4 @@
 {
-	"keybinds": [97, 115, 59, 96]
+	"keybinds": [97, 115, 59, 96],
+	"ghostNotes": false
 }

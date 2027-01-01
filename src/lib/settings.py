@@ -16,12 +16,14 @@ class _Settings:
 	path: Path
 	_settings: dict[Any, Any]
 	keybinds: list[int]
+	ghost_notes: bool
 
 	def load(self, path: Path) -> None:
 		self.path = 'settings' / path
 		with data_loader.file(self.path.as_posix()) as file:
 			self._settings = settings = json.load(file)
 			self.keybinds = settings['keybinds']
+			self.ghost_notes = settings['ghostNotes']
 
 
 Settings = _Settings()
