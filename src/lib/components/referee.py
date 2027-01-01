@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 import pyglet
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
-from . import Composer, Controller, Judge, MusicPlayer, Settings, SongInfo, judgement
+from .. import Settings, SongInfo, judgement
+from . import Composer, Controller, Judge, MusicPlayer
 
 if TYPE_CHECKING:
 	from pyglet_gamemaker import Window

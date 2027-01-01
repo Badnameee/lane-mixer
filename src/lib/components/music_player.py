@@ -7,8 +7,8 @@ import pyglet
 from pyglet.clock import Clock
 from pyglet.media.player import Player
 
-from . import SongInfo
-from .resources import asset_loader
+from .. import SongInfo
+from ..resources import asset_loader
 
 if TYPE_CHECKING:
 	from pyglet.media import Source

@@ -4,9 +4,7 @@ from typing import TYPE_CHECKING  # isort: skip
 
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
-from lib import Settings, judgement
-
-from . import SongInfo
+from .. import Settings, SongInfo, judgement
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
@@ -83,7 +81,7 @@ class Composer(EventDispatcher):
 		advance_note_num: Callable[[float, int, int], bool],
 	) -> None:
 		"""Update a note nums array based on a custom advance validation function.
-		
+
 		Args:
 			time (float):
 				Current time
@@ -117,7 +115,12 @@ class Composer(EventDispatcher):
 		lane_num: int,
 		curr_note: int,
 	) -> bool:
-		return time >= self.notes[lane_num][curr_note] - SongInfo.timing_window[judgement.Judgement.MISS]
+		return (
+			time
+			>= self.notes[lane_num][curr_note]
+			- SongInfo.timing_window[judgement.Judgement.MISS]
+		)
+
 	def advance_exit_note_nums(  # noqa: D102
 		self,
 		time: float,

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING  # isort: skip
 
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
-from . import SongInfo, judgement
+from .. import SongInfo, judgement
 
 if TYPE_CHECKING:
 	...

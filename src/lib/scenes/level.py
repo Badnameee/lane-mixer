@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from pyglet_gamemaker import Scene
 
-from .. import Referee, SongInfo, judgement
+from .. import SongInfo, judgement
+from ..components import Referee
 
 
 class Level(Scene):
