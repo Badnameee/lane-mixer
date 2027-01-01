@@ -70,10 +70,11 @@ class Level(Scene):
 			'JudgementBar',
 			self.window.width / 2,
 			Settings.judgement_bar_height_scale * self.window.height,
-			0,
+			1,
 			2,
 			colors.GRAY,
 			scene=self,
+			group=self.judgement_bar_group,
 			anchor=('.5', '.5'),
 		)
 
