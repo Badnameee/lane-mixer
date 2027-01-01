@@ -1,11 +1,15 @@
+from __future__ import annotations
+
 from enum import IntEnum, auto
 
 
 class Judgement(IntEnum):
+	"""Holds all judgement types, usable as integer indices."""
 	PERFECT = 0
 	GREAT = auto()
 	GOOD = auto()
 	MISS = auto()
+
 
 acc = {
 	Judgement.MISS: 0,

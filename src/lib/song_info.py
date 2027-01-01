@@ -32,6 +32,8 @@ class _SongInfo(EventDispatcher):
 	offset: float
 	timing_window: list[float]
 
+	playing: bool
+
 	def __init__(self) -> None:
 		self.register_events()
 
