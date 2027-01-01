@@ -36,12 +36,12 @@ class _SongInfo(EventDispatcher):
 		self.register_events()
 
 	def load_song(self, song_path: Path) -> None:
-		self.song_path = song_path
+		self.song_path = 'songs' / song_path
 		self.dispatch_event('on_song_load')
 
 	def load_chart(self, chart_path: Path) -> None:
-		self.chart_path = chart_path
-		with data_loader.file(('charts' / chart_path).as_posix()) as file:
+		self.chart_path = 'charts' / chart_path
+		with data_loader.file(self.chart_path.as_posix()) as file:
 			self.data = data = json.load(file)
 
 			self.name = data['name']

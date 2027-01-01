@@ -18,8 +18,7 @@ class MusicPlayer:
 		self.start_time = time.perf_counter()
 		SongInfo.clock = Clock(self.get_time)
 
-		# Add events
-		SongInfo.bind_events(on_song_load=self.on_song_load)
+		SongInfo.push_handlers(on_song_load=self.on_song_load)
 
 	def get_time(self) -> float:
 		if self.player.playing:
@@ -36,6 +35,6 @@ class MusicPlayer:
 		self.player.next_source()
 
 	def on_song_load(self) -> None:
-		self.curr_song = asset_loader.media(('songs' / SongInfo.song_path).as_posix())
+		self.curr_song = asset_loader.media(SongInfo.song_path.as_posix())
 		self.player.queue(self.curr_song)
 		self.player.volume = 0.2

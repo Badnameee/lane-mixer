@@ -1,27 +1,25 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING  # isort: skip
 
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
 from . import SongInfo
 
 if TYPE_CHECKING:
-	from pyglet_gamemaker.types import EventHandler
+	...
 
 
 class Composer(EventDispatcher):
-	EVENT_TYPES = ('on_new_note',)
+	EVENT_TYPES = ('on_new_note', 'on_passed_note')
 
-	def __init__(self, **kwargs: EventHandler) -> None:
-
+	def __init__(self) -> None:
 		self.notes = []
-		self.curr_notes = []
+		self.head_notes = []
+		self.tail_notes = []
 
-		# Add events
-		SongInfo.bind_events(on_chart_load=self.on_chart_load)
+		SongInfo.push_handlers(on_chart_load=self.on_chart_load)
 		self.register_events()
-		self.bind_events(**kwargs)
 
 	def parse_notes(self) -> None:
 		# Parse time by adding segments on each lane
@@ -35,24 +33,46 @@ class Composer(EventDispatcher):
 
 	def update(self) -> None:
 		time = SongInfo.clock.time()
-		for lane_num, curr_note in enumerate(self.curr_notes):
-			# No more notes in this lane for this chart
+
+		# Update for new notes
+		for lane_num, curr_note in enumerate(self.head_notes):
+			# No more notes in this lane
 			if curr_note == -1:
 				continue
 
 			# If passed earliest time to press note
 			if time >= self.notes[lane_num][curr_note] - SongInfo.timing_window:
-				self.dispatch_event('on_new_note', lane_num, self.notes[lane_num][curr_note])
+				self.dispatch_event(
+					'on_new_note', lane_num, self.notes[lane_num][curr_note]
+				)
 
 				# Check if more notes
 				if curr_note == len(self.notes[lane_num]) - 1:
-					self.curr_notes[lane_num] = -1
+					self.head_notes[lane_num] = -1
 				else:
-					self.curr_notes[lane_num] += 1
+					self.head_notes[lane_num] += 1
+
+		# Update for passing notes
+		for lane_num, curr_note in enumerate(self.tail_notes):
+			# No more notes in this lane
+			if curr_note == -1:
+				continue
+
+			# If passed latest time to press note
+			if time >= self.notes[lane_num][curr_note] + SongInfo.timing_window:
+				self.dispatch_event(
+					'on_passed_note', lane_num, self.notes[lane_num][curr_note]
+				)
+
+				# Check if more notes
+				if curr_note == len(self.notes[lane_num]) - 1:
+					self.tail_notes[lane_num] = -1
+				else:
+					self.tail_notes[lane_num] += 1
 
 	def on_start(self) -> None:
-		self.curr_notes = [0] * SongInfo.num_lanes
-		print(self.notes, self.curr_notes)
+		self.head_notes = [0] * SongInfo.num_lanes
+		self.tail_notes = [0] * SongInfo.num_lanes
 
 	def on_end(self) -> None: ...
 
