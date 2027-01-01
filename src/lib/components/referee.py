@@ -99,7 +99,6 @@ class Referee(EventDispatcher):
 		for curr_judgement in self.judgements:
 			total_acc += judgement.acc[curr_judgement]
 		self.acc = total_acc / len(self.judgements)
-		print(self.acc)
 
 		# Calc combo
 		if self.judgements:

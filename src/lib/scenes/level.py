@@ -1,30 +1,55 @@
 from __future__ import annotations
 
 import functools
+from typing import TYPE_CHECKING
 
 from pyglet.graphics import Group
 from pyglet_gamemaker import Scene, colors
-from pyglet_gamemaker.collision import Rect
+from pyglet_gamemaker.collision import Rect as RectType
+from pyglet_gamemaker.gui import Text
 
-from .. import Settings, SongInfo, judgement
+from .. import Rect, Settings, SongInfo, judgement
 from ..components import Referee
 from ..note import Note, SkinlessNote
+
+if TYPE_CHECKING:
+	from collections.abc import Callable
 
 
 class Level(Scene):
 	"""Scene for when playing a level."""
 
 	notes: list[dict[int, SkinlessNote]]
+	"""Stores all notes on screen by lane, 2D array"""
+	note_templates: list[Callable[[Note], SkinlessNote]]
+	"""Stores a note template for each lane to easily create notes"""
+	cab: list[list[RectType]]
+	"""Cab UI by lane"""
+	judgement_bar: RectType
+	"""The judgement bar line"""
+
+	combo_meter: Text
+	"""Combo meter display"""
+	acc_meter: Text
+	"""Accuracy display"""
+
+	height_above_judgement_bar: float
+	"""The height from the judgement bar to the top of the screen"""
+	note_speed: float
+	"""Speed in px"""
 	note_width: float
-	cab: list[list[Rect]]
+	"""Width in px"""
+	note_height: float
+	"""Height in px"""
 
 	def initialize(self) -> None:  # noqa: D102
 
-		self.cab_group = Group()
+		self.cab_group = Group(0, self.main_group)
+		self.judgement_bar_group = Group(1, self.main_group)
+		self.note_group = Group(2, self.main_group)
 
 		self.ref = Referee(self.window)
 		self.ref.push_handlers(self)
-		self.notes = []
 
 	def set_note_y(self, note: SkinlessNote) -> None:
 		"""Set y position of given note."""
@@ -58,13 +83,14 @@ class Level(Scene):
 		for lane in self.notes:
 			for note in lane.values():
 				self.set_note_y(note)
+		self.combo_meter.text = str(self.ref.combo)
+		self.acc_meter.text = f'{self.ref.acc:.2f}%'
 
 	def on_note_visual_enter(self, note: Note) -> None:  # noqa: D102
 		print(f'Note Visible @ ~{SongInfo.clock.time()}: {note.lane_num}, {note}')
-		self.notes[note.lane_num][note.note_num] = curr_note = self.note_templates[note.lane_num](
-			note=note
-		)
+		curr_note = self.note_templates[note.lane_num](note)
 		self.set_note_y(curr_note)
+		self.notes[note.lane_num][note.note_num] = curr_note
 
 	def on_note_visual_exit(self, note: Note) -> None:  # noqa: D102
 		print(f'Note Invisible @ ~{SongInfo.clock.time()}: {note.lane_num}, {note}')
@@ -108,15 +134,12 @@ class Level(Scene):
 				height=self.note_height,
 				color=colors.WHITE,
 				scene=self,
+				group=self.note_group,
 			)
 			for lane_num in range(SongInfo.num_lanes)
 		]
 
 		# Create cab
-		self.cab_left = self.window.width / 2 - self.note_width * SongInfo.num_lanes / 2
-		self.cab_right = (
-			self.window.width / 2 + self.note_width * SongInfo.num_lanes / 2
-		)
 		self.cab = []
 		for lane_num in range(SongInfo.num_lanes):
 			self.cab.append([])
@@ -130,8 +153,7 @@ class Level(Scene):
 					self.window.height,
 					colors.WHITE if lane_num == 0 else colors.GRAY,
 					scene=self,
-					dispatch=False,
-					auto_collide=False,
+					group=self.cab_group,
 				)
 			)
 			# Right side
@@ -144,8 +166,7 @@ class Level(Scene):
 					self.window.height,
 					colors.WHITE if lane_num == SongInfo.num_lanes - 1 else colors.GRAY,
 					scene=self,
-					dispatch=False,
-					auto_collide=False,
+					group=self.cab_group,
 				)
 			)
 
@@ -154,14 +175,16 @@ class Level(Scene):
 			'JudgementBar',
 			self.window.width / 2,
 			Settings.judgement_bar_height_scale * self.window.height,
-			self.cab_right - self.cab_left,
+			self.cab[-1][-1].x - self.cab[0][0].x,
 			2,
 			colors.GRAY,
 			scene=self,
 			anchor=('.5', '.5'),
-			dispatch=False,
-			auto_collide=False,
 		)
+
+		# Create combo meter
+		self.combo_meter = Text('ComboMeter', '0', self.window.width/2, self.window.height * 3/4, scene=self, anchor=('.5', '.5'), font_info=(None, 40))
+		self.acc_meter = Text('AccMeter', '100%', self.window.width/2, self.window.height * 1/2, scene=self, anchor=('.5', '.5'))
 
 	def disable(self) -> None:  # noqa: D102
 		self.ref.end()

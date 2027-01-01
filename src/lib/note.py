@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from pyglet.graphics import Group
 from pyglet_gamemaker.collision import Rect
 
 if TYPE_CHECKING:
@@ -26,6 +27,7 @@ class SkinlessNote(Rect):
 		height: float,
 		color: Color,
 		scene: Scene,
+		group: Group,
 	) -> None:
 		super().__init__(
 			f'Note|{note.lane_num}{note.note_num}',
@@ -35,6 +37,7 @@ class SkinlessNote(Rect):
 			height,
 			color,
 			scene=scene,
+			group=group,
 			anchor=('.5', '.5'),
 			dispatch=False,
 			auto_collide=False,
