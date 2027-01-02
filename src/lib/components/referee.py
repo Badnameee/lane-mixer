@@ -8,11 +8,12 @@ import pyglet
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
 from .. import ChartInfo, Settings, judgement
-from ..note import Note
 from . import Composer, Controller, Judge, MusicPlayer
+from .ui import UI
 
 if TYPE_CHECKING:
-	from pyglet_gamemaker import Window
+	from ..note import Note
+	from ..scenes.level import Level
 
 
 class Referee(EventDispatcher):
@@ -26,6 +27,7 @@ class Referee(EventDispatcher):
 	- `.on_pause()`
 	- `.on_start()`
 	- `.on_update()`
+	- `.on_stats_change()`
 	- + forwards all other events from other components
 	"""
 
@@ -36,6 +38,7 @@ class Referee(EventDispatcher):
 		'on_pause',
 		'on_resume',
 		'on_update',
+		'on_stats_change',
 	)
 	EVENT_TYPES = EVENT_TYPES + tuple(
 		event.removeprefix('_')
@@ -51,25 +54,24 @@ class Referee(EventDispatcher):
 	composer: Composer
 	controller: Controller
 	judge: Judge
+	ui: UI
 
 	judgements: list[judgement.Judgement]
+	"""All judgements, used to calculate stats"""
 	timings: list[float]
+	"""All errors on note hits, used to calculate stats"""
 	acc: float
 	combo: int
 	max_combo: int
 
-	def __init__(self, window: Window) -> None:
-		"""Create a referee.
-
-		Args:
-			window (Window):
-				The window this referee is a part of (used to get input)
-		"""
+	def __init__(self, scene: Level) -> None:
+		"""Create a referee for the givel level."""
 		# Create components
 		self.music_player = MusicPlayer()
 		self.composer = Composer()
-		self.controller = Controller(window, Settings.keybinds)
+		self.controller = Controller(scene.window, Settings.keybinds)
 		self.judge = Judge()
+		self.ui = UI(scene)
 
 		# Handle events
 		self.register_events()
@@ -77,6 +79,7 @@ class Referee(EventDispatcher):
 		self.push_handlers(self.composer)
 		self.push_handlers(self.controller)
 		self.push_handlers(self.judge)
+		self.push_handlers(self.ui)
 		self.composer.push_handlers(self)
 		self.controller.push_handlers(self)
 		self.judge.push_handlers(self)
@@ -107,6 +110,8 @@ class Referee(EventDispatcher):
 				self.max_combo = max(self.max_combo, self.combo)
 			else:
 				self.combo = 0
+
+		self.dispatch_event('on_stats_change', self.combo, self.acc)
 
 	def _on_hit(
 		self,

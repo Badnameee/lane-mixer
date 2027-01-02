@@ -5,13 +5,15 @@ from typing import TYPE_CHECKING
 from pyglet_gamemaker.gui import Text
 
 if TYPE_CHECKING:
-	from ..scenes.level import Level
 	from pyglet_gamemaker import Window
+
+	from ..scenes.level import Level
 
 
 class StatsHUD:
 	"""The HUD during play."""
 
+	#* Instance vars
 	scene: Level
 	window: Window
 	combo_meter: Text

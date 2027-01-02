@@ -9,8 +9,6 @@ from pyglet_gamemaker import Scene, colors
 from .. import ChartInfo, VisualInfo, judgement
 from ..components import Referee
 from ..note import Note, SkinlessNote
-from ..ui.cab import Cab
-from ..ui.stats_HUD import StatsHUD
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
@@ -23,8 +21,6 @@ class Level(Scene):
 	"""Stores all notes on screen by lane, 2D array"""
 	note_templates: list[Callable[[Note], SkinlessNote]]
 	"""Stores a note template (partial) for each lane to easily create notes"""
-	cab: Cab
-	stats_hud: StatsHUD
 
 	def initialize(self) -> None:  # noqa: D102
 		VisualInfo.update(self.window)
@@ -35,15 +31,11 @@ class Level(Scene):
 		self.judgement_bar_group = Group(1, self.main_group)
 		self.note_group = Group(2, self.main_group)
 
-		self.ref = Referee(self.window)
+		self.ref = Referee(self)
 		self.ref.push_handlers(self)
 
 		self.notes = []
 		self.note_templates = []
-		self.cab = Cab(self)
-
-		# Create stat meters
-		self.stats_hud = StatsHUD(self)
 
 	def on_resize(self, width: int, height: int) -> None:  # noqa: D102
 		VisualInfo.update(self.window)
@@ -80,7 +72,6 @@ class Level(Scene):
 		for lane in self.notes:
 			for note in lane.values():
 				self.set_note_y(note)
-		self.stats_hud.update(self.ref.combo, self.ref.acc)
 
 	def on_note_visual_enter(self, note: Note) -> None:  # noqa: D102
 		print(f'Note Visible @ ~{ChartInfo.clock.time()}: {note.lane_num}, {note}')
@@ -125,43 +116,6 @@ class Level(Scene):
 			)
 			for lane_num in range(ChartInfo.num_lanes)
 		]
-
-		# Create cab
-		"""self.cab.clear()
-		for lane_num in range(ChartInfo.num_lanes):
-			self.cab.append([])
-			# Left side
-			self.cab[-1].append(
-				Rect(
-					f'Cab|Lane{lane_num}|Left',
-					self.get_lane_center(lane_num, ChartInfo.num_lanes + 1),
-					0,
-					1,
-					self.window.height,
-					colors.WHITE if lane_num == 0 else colors.GRAY,
-					scene=self,
-					group=self.cab_group,
-				)
-			)
-			# Right side
-			self.cab[-1].append(
-				Rect(
-					f'Cab|Lane{lane_num}|Left',
-					self.get_lane_center(lane_num + 1, ChartInfo.num_lanes + 1) - 1,
-					0,
-					1,
-					self.window.height,
-					colors.WHITE
-					if lane_num == ChartInfo.num_lanes - 1
-					else colors.GRAY,
-					scene=self,
-					group=self.cab_group,
-				)
-			)"""
-
-		# Reset already created objects
-		self.cab.reload()
-		self.stats_hud.reset()
 
 	def disable(self) -> None:  # noqa: D102
 		self.window.remove_handlers(self.on_resize)
