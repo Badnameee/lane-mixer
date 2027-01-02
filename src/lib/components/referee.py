@@ -55,8 +55,8 @@ class Referee(EventDispatcher):
 	judgements: list[judgement.Judgement]
 	timings: list[float]
 	acc: float
-	combo: float
-	max_combo: float
+	combo: int
+	max_combo: int
 
 	def __init__(self, window: Window) -> None:
 		"""Create a referee.

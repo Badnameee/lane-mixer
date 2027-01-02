@@ -6,10 +6,19 @@ from pyglet_gamemaker.gui import Text
 
 if TYPE_CHECKING:
 	from ..scenes.level import Level
+	from pyglet_gamemaker import Window
 
 
 class StatsHUD:
+	"""The HUD during play."""
+
+	scene: Level
+	window: Window
+	combo_meter: Text
+	acc_meter: Text
+
 	def __init__(self, scene: Level) -> None:
+		"""Create a stats hud on the given scene."""
 		self.scene = scene
 		self.window = scene.window
 

@@ -22,11 +22,9 @@ class Level(Scene):
 	notes: list[dict[int, SkinlessNote]]
 	"""Stores all notes on screen by lane, 2D array"""
 	note_templates: list[Callable[[Note], SkinlessNote]]
-	"""Stores a note template for each lane to easily create notes"""
+	"""Stores a note template (partial) for each lane to easily create notes"""
 	cab: Cab
-	"""Cab UI"""
 	stats_hud: StatsHUD
-	"""Stats HUD during play"""
 
 	def initialize(self) -> None:  # noqa: D102
 		VisualInfo.update(self.window)
