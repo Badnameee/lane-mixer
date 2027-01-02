@@ -11,10 +11,12 @@ if TYPE_CHECKING:
 
 
 class Cab:
+	"""A cabinet that the level is played on."""
 	scene: Level
 	lanes: list[CabLane]
 
 	def __init__(self, scene: Level) -> None:
+		"""Create a cabinet in the given scene."""
 		self.ID = 'Cab'
 		self.scene = scene
 		self.window = scene.window
@@ -35,6 +37,13 @@ class Cab:
 		)
 
 	def reload(self, skin_change: bool = False) -> None:
+		"""Reload the cab with updated ChartInfo values.
+		
+		Args:
+			skin_change (bool, optional):
+				If True, skin has changed. This forces a reload to spply skin changes.
+				Defaults to False.
+		"""
 		# No lane change, do nothing
 		if len(self.lanes) == ChartInfo.num_lanes and not skin_change:
 			return
@@ -42,19 +51,21 @@ class Cab:
 		# Fully recreate lanes, easy and allows for auto skin change
 		self.lanes.clear()
 		for lane_num in range(ChartInfo.num_lanes):
-			lane = CabLane(self, lane_num, self.get_lane_pos(lane_num), 0)
+			lane = CabLane(self, lane_num, self.get_lane_x(lane_num), 0)
 			self.lanes.append(lane)
 
 		# Set width of bar
 		self.judgement_bar.width = VisualInfo.note_width * ChartInfo.num_lanes
 
-	def get_lane_pos(self, lane_num: int) -> float:
+	def get_lane_x(self, lane_num: int) -> float:
+		"""Get the x position of the given lane number."""
 		return self.window.width / 2 + VisualInfo.note_width * (  # type: ignore[no-any-return]
 			lane_num - ChartInfo.num_lanes / 2
 		)
 
 
 class CabLane:
+	"""A single cab lane."""
 	bg_color = (
 		(255, 0, 0, 100),
 		(0, 255, 0, 100),
@@ -63,6 +74,18 @@ class CabLane:
 	)
 
 	def __init__(self, cab: Cab, lane_num: int, x: float, y: float) -> None:
+		"""Create a cab lane.
+		
+		Args:
+			cab (Cab):
+				The cab the lane is in
+			lane_num (int):
+				The lane number
+			x (float):
+				X pos
+			y (float):
+				Y pos
+		"""
 		self.ID = f'Cab|Lane{lane_num}'
 		self.cab = cab
 		self.scene = cab.scene
