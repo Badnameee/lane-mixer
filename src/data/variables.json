@@ -1,5 +1,12 @@
 {
 	"noteSpeedConst": 3000,
 	"noteWidthConst": 0.07,
-	"noteHeightConst": 0.02
+	"noteHeightConst": 0.02,
+
+	"judgementColors": {
+		"MISS": [255, 0, 0],
+		"GOOD": [255, 167, 0],
+		"GREAT": [0, 150, 255],
+		"PERFECT": [0, 255, 0]
+	}
 }
