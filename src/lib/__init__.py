@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from .settings import Settings  # isort: skip
-from .song_info import SongInfo  # isort: skip
+from .chart_info import ChartInfo  # isort: skip
+from .visual_info import VisualInfo  # isort: skip
 import functools
 
 from pyglet_gamemaker.collision import Rect as _Rect
@@ -12,7 +13,8 @@ Rect = functools.partial(_Rect, dispatch=False, auto_collide=False)
 
 __all__ = [
 	'Settings',
-	'SongInfo',
+	'ChartInfo',
+	'VisualInfo',
 	'judgement',
 	'resources',
 	'scenes',

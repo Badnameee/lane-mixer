@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING  # isort: skip
 
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
-from .. import SongInfo, judgement
+from .. import ChartInfo, judgement
 from ..note import Note
 
 if TYPE_CHECKING:
@@ -42,13 +42,13 @@ class Judge(EventDispatcher):
 		self.register_events()
 
 	def on_start(self) -> None:  # noqa: D102
-		self.note_queue = [deque() for _ in range(SongInfo.num_lanes)]
+		self.note_queue = [deque() for _ in range(ChartInfo.num_lanes)]
 
 	def on_end(self) -> None:  # noqa: D102
 		self.note_queue.clear()
 
 	def on_note_press(self, lane_num: int) -> None:  # noqa: D102
-		time = SongInfo.clock.time()
+		time = ChartInfo.clock.time()
 
 		# No notes, blank press
 		if len(self.note_queue[lane_num]) == 0:
@@ -60,7 +60,7 @@ class Judge(EventDispatcher):
 
 		# Find judgement
 		for curr_judgement in judgement.Judgement:
-			if diff <= SongInfo.timing_window[curr_judgement]:
+			if diff <= ChartInfo.timing_window[curr_judgement]:
 				self.dispatch_event('_on_hit', curr_judgement, time, diff, note)
 				return
 

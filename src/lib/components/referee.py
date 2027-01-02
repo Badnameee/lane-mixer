@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pyglet
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
-from .. import Settings, SongInfo, judgement
+from .. import ChartInfo, Settings, judgement
 from ..note import Note
 from . import Composer, Controller, Judge, MusicPlayer
 
@@ -89,8 +89,8 @@ class Referee(EventDispatcher):
 
 	def load(self, song_name: str) -> None:
 		"""Load the given song as the song/chart."""
-		SongInfo.load_song(Path(f'{song_name}.mp3'))
-		SongInfo.load_chart(Path(f'{song_name}.json'))
+		ChartInfo.load_song(Path(f'{song_name}.mp3'))
+		ChartInfo.load_chart(Path(f'{song_name}.json'))
 
 	def calculate_stats(self) -> None:
 		"""Calculate stats needed during gameplay, taking the previous judgement achieved."""

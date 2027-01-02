@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING  # isort: skip
 
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 
-from .. import Settings, SongInfo, judgement
+from .. import ChartInfo, VisualInfo, judgement
 from ..note import Note
 
 if TYPE_CHECKING:
@@ -48,7 +48,7 @@ class Composer(EventDispatcher):
 	"""Holds indices pointing to the next note to exit visibility"""
 
 	def __init__(self) -> None:
-		"""Create a composer. Automatically binds to SongInfo."""
+		"""Create a composer. Automatically binds to ChartInfo."""
 		self.notes = []
 		self.enter_note_nums = []
 		self.exit_note_nums = []
@@ -56,25 +56,18 @@ class Composer(EventDispatcher):
 		self.visual_exit_note_nums = []
 
 		self.register_events()
-		SongInfo.push_handlers(on_chart_load=self.on_chart_load)
+		ChartInfo.push_handlers(on_chart_load=self.on_chart_load)
 
 	def parse_notes(self) -> None:
 		"""Parse notes from chart data."""
 		# Parse time by adding segments on each lane
 		self.notes.clear()
-		for lane_num, lane in enumerate(SongInfo.data['notes']):
+		for lane_num, lane in enumerate(ChartInfo.data['notes']):
 			self.notes.append([])
 			time = 0
 			for note_num, note in enumerate(lane):
-				time += note * SongInfo.beat_length
+				time += note * ChartInfo.beat_length
 				self.notes[-1].append(Note(lane_num, note_num, time))
-
-		# Calculate timings for visuals
-		self.visual_above = Settings.note_speed_const / Settings.note_speed_scale
-		self.visual_below = self.visual_above / (
-			(1 - Settings.judgement_bar_height_scale)
-			/ Settings.judgement_bar_height_scale
-		)
 
 	def update_note_nums(
 		self,
@@ -98,9 +91,7 @@ class Composer(EventDispatcher):
 		for lane_num, curr_note in enumerate(note_nums):
 			# If can advance
 			while curr_note != -1 and advance_note_num(time, lane_num, curr_note):
-				self.dispatch_event(
-					event_name, self.notes[lane_num][curr_note]
-				)
+				self.dispatch_event(event_name, self.notes[lane_num][curr_note])
 
 				# Check if more notes
 				if curr_note == len(self.notes[lane_num]) - 1:
@@ -121,7 +112,7 @@ class Composer(EventDispatcher):
 		return (
 			time
 			>= self.notes[lane_num][curr_note].time
-			- SongInfo.timing_window[judgement.Judgement.MISS]
+			- ChartInfo.timing_window[judgement.Judgement.MISS]
 		)
 
 	def advance_exit_note_nums(  # noqa: D102
@@ -130,7 +121,7 @@ class Composer(EventDispatcher):
 		lane_num: int,
 		curr_note: int,
 	) -> bool:
-		return time >= self.notes[lane_num][curr_note].time + SongInfo.timing_window[judgement.Judgement.MISS]  # fmt: skip
+		return time >= self.notes[lane_num][curr_note].time + ChartInfo.timing_window[judgement.Judgement.MISS]  # fmt: skip
 
 	def advance_visual_enter_note_nums(  # noqa: D102
 		self,
@@ -138,7 +129,10 @@ class Composer(EventDispatcher):
 		lane_num: int,
 		curr_note: int,
 	) -> bool:
-		return time >= self.notes[lane_num][curr_note].time - self.visual_above
+		return (
+			time
+			>= self.notes[lane_num][curr_note].time - VisualInfo.visual_time_above_bar
+		)
 
 	def advance_visual_exit_note_nums(  # noqa: D102
 		self,
@@ -146,12 +140,15 @@ class Composer(EventDispatcher):
 		lane_num: int,
 		curr_note: int,
 	) -> bool:
-		return time >= self.notes[lane_num][curr_note].time + self.visual_below
+		return (
+			time
+			>= self.notes[lane_num][curr_note].time + VisualInfo.visual_time_below_bar
+		)
 
 	##### End 																					#####
 
 	def on_update(self) -> None:  # noqa: D102
-		time = SongInfo.clock.time()
+		time = ChartInfo.clock.time()
 		self.update_note_nums(
 			time,
 			self.enter_note_nums,
@@ -178,10 +175,10 @@ class Composer(EventDispatcher):
 		)
 
 	def on_start(self) -> None:  # noqa: D102
-		self.enter_note_nums = [0] * SongInfo.num_lanes
-		self.exit_note_nums = [0] * SongInfo.num_lanes
-		self.visual_enter_note_nums = [0] * SongInfo.num_lanes
-		self.visual_exit_note_nums = [0] * SongInfo.num_lanes
+		self.enter_note_nums = [0] * ChartInfo.num_lanes
+		self.exit_note_nums = [0] * ChartInfo.num_lanes
+		self.visual_enter_note_nums = [0] * ChartInfo.num_lanes
+		self.visual_exit_note_nums = [0] * ChartInfo.num_lanes
 
 	def on_end(self) -> None:  # noqa: D102
 		self.notes.clear()

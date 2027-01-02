@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(init=False)
-class _SongInfo(EventDispatcher):
+class _ChartInfo(EventDispatcher):
 	EVENT_TYPES = 'on_song_load', 'on_chart_load'
 
 	song_path: Path
@@ -55,4 +55,4 @@ class _SongInfo(EventDispatcher):
 		self.dispatch_event('on_chart_load')
 
 
-SongInfo = _SongInfo()
+ChartInfo = _ChartInfo()
