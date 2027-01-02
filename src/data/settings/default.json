@@ -1,7 +1,7 @@
 {
 	"keybinds": [97, 115, 59, 39],
 	"ghostNotes": false,
-	"noteSpeedScale": 0.33,
+	"noteSpeedScale": 2,
 	"noteWidthScale": 1,
 	"noteHeightScale": 1,
 	"judgementBarHeightScale": 0.2

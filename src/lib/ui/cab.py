@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
 class Cab:
 	"""A cabinet that the level is played on."""
+
 	scene: Level
 	lanes: list[CabLane]
 
@@ -38,7 +39,7 @@ class Cab:
 
 	def reload(self, skin_change: bool = False) -> None:
 		"""Reload the cab with updated ChartInfo values.
-		
+
 		Args:
 			skin_change (bool, optional):
 				If True, skin has changed. This forces a reload to spply skin changes.
@@ -66,6 +67,7 @@ class Cab:
 
 class CabLane:
 	"""A single cab lane."""
+
 	bg_color = (
 		(255, 0, 0, 100),
 		(0, 255, 0, 100),
@@ -75,7 +77,7 @@ class CabLane:
 
 	def __init__(self, cab: Cab, lane_num: int, x: float, y: float) -> None:
 		"""Create a cab lane.
-		
+
 		Args:
 			cab (Cab):
 				The cab the lane is in
