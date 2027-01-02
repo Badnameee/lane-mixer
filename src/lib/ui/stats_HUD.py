@@ -2,7 +2,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pyglet
 from pyglet_gamemaker.gui import Text
+
+from lib import judgement
+
+from .. import Settings
 
 if TYPE_CHECKING:
 	from pyglet_gamemaker import Window
@@ -44,10 +49,48 @@ class StatsHUD:
 			anchor=('.5', '.5'),
 		)
 
+		self.last_judgement = Text(
+			'LastJudgement',
+			'',
+			self.window.width / 2,
+			self.window.height * 1 / 3,
+			scene=scene,
+			group=scene.HUD_group,
+			anchor=('.5', '.5'),
+			font_info=(None, None, 'bold')
+		)
+
 	def reset(self) -> None:
 		self.combo_meter.text = '0'
 		self.acc_meter.text = '100%'
+		self.last_judgement.text = ''
 
-	def update(self, combo: int, acc: float) -> None:
+	def update(
+		self, combo: int, acc: float, last_judgement: judgement.Judgement
+	) -> None:
 		self.combo_meter.text = str(combo)
 		self.acc_meter.text = f'{acc:.2f}%'
+
+		self.last_judgement.color = (*Settings.judgement_color[last_judgement.name], 0) # type: ignore[assignment]
+		self.last_judgement.text = last_judgement.name
+		self.last_judgement.scale = Settings.judgement_scale[last_judgement.name]
+		pyglet.clock.unschedule(self.fade_in_last_judgement)
+		pyglet.clock.unschedule(self.start_fade_out_last_judgement)
+		pyglet.clock.unschedule(self.fade_out_last_judgement)
+		pyglet.clock.schedule_interval_soft(self.fade_in_last_judgement, Settings.judgement_fade_in_length/255)
+		pyglet.clock.schedule_once(self.start_fade_out_last_judgement, Settings.judgement_display_length)
+
+	def fade_in_last_judgement(self, dt: float) -> None:
+		self.last_judgement.opacity += 1
+		print(self.last_judgement.opacity)
+		if self.last_judgement.opacity == 255:
+			pyglet.clock.unschedule(self.fade_in_last_judgement)
+
+	def fade_out_last_judgement(self, dt: float) -> None:
+		self.last_judgement.opacity -= 1
+		print(self.last_judgement.opacity)
+		if self.last_judgement.opacity == 0:
+			pyglet.clock.unschedule(self.fade_out_last_judgement)
+
+	def start_fade_out_last_judgement(self, dt: float) -> None:
+		pyglet.clock.schedule_interval_soft(self.fade_out_last_judgement, Settings.judgement_fade_out_length/255)

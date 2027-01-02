@@ -3,10 +3,19 @@
 	"noteWidthConst": 0.07,
 	"noteHeightConst": 0.02,
 
-	"judgementColors": {
+	"judgementColor": {
 		"MISS": [255, 0, 0],
 		"GOOD": [255, 167, 0],
 		"GREAT": [0, 150, 255],
 		"PERFECT": [0, 255, 0]
-	}
+	},
+	"judgementScale": {
+		"MISS": 2,
+		"GOOD": 2.5,
+		"GREAT": 3,
+		"PERFECT": 3.5
+	},
+	"judgementDisplayLength": 1,
+	"judgementFadeInLength": 0.05,
+	"judgementFadeOutLength": 0.3
 }

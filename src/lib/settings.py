@@ -10,10 +10,12 @@ from .resources import data_loader
 if TYPE_CHECKING:
 	from typing import Any
 
+	from pyglet_gamemaker.types import Color
+
 
 @dataclass(init=False)
 class _Settings:
-	path: Path
+	settings_path: Path
 	_settings: dict[Any, Any]
 	keybinds: list[int]
 	ghost_notes: bool
@@ -27,10 +29,15 @@ class _Settings:
 	note_speed_const: int
 	note_width_const: int
 	note_height_const: int
+	judgement_color: dict[str, Color]
+	judgement_scale: dict[str, float]
+	judgement_display_length: float
+	judgement_fade_in_length: float
+	judgement_fade_out_length: float
 
 	def load(self, path: Path) -> None:
-		self.path = 'settings' / path
-		with data_loader.file(self.path.as_posix()) as file:
+		self.settings_path = 'settings' / path
+		with data_loader.file(self.settings_path.as_posix()) as file:
 			self._settings = settings = json.load(file)
 			self.keybinds = settings['keybinds']
 			self.ghost_notes = settings['ghostNotes']
@@ -40,12 +47,17 @@ class _Settings:
 			self.judgement_bar_height_scale = settings['judgementBarHeightScale']
 
 	def load_variables(self, path: Path) -> None:
-		self.path = path
-		with data_loader.file(self.path.as_posix()) as file:
+		self.variables_path = path
+		with data_loader.file(self.variables_path.as_posix()) as file:
 			self._variable_settings = settings = json.load(file)
 			self.note_speed_const = settings['noteSpeedConst']
 			self.note_width_const = settings['noteWidthConst']
 			self.note_height_const = settings['noteHeightConst']
+			self.judgement_color = settings['judgementColor']
+			self.judgement_scale = settings['judgementScale']
+			self.judgement_display_length = settings['judgementDisplayLength']
+			self.judgement_fade_in_length = settings['judgementFadeInLength']
+			self.judgement_fade_out_length = settings['judgementFadeOutLength']
 
 
 Settings = _Settings()

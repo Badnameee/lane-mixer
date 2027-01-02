@@ -17,6 +17,14 @@ if TYPE_CHECKING:
 class Level(Scene):
 	"""Scene for when playing a level."""
 
+	#* Instance vars
+	cab_group: Group
+	cab_bg_group: Group
+	cab_lane_wall_group: Group
+	judgement_bar_group: Group
+	note_group: Group
+	ref: Referee
+
 	notes: list[dict[int, SkinlessNote]]
 	"""Stores all notes on screen by lane, 2D array"""
 	note_templates: list[Callable[[Note], SkinlessNote]]
@@ -39,14 +47,6 @@ class Level(Scene):
 
 	def on_resize(self, width: int, height: int) -> None:  # noqa: D102
 		VisualInfo.update(self.window)
-
-	def set_note_y(self, note: SkinlessNote) -> None:
-		"""Set y position of given note."""
-		note.y = (
-			VisualInfo.judgement_bar_y
-			- ((ChartInfo.clock.time() - note.note.time) / VisualInfo.note_speed)
-			* VisualInfo.height_above_bar
-		)
 
 	def get_lane_center(self, lane_num: int, num_lanes: int | None = None) -> float:
 		"""Get the center of the given lane.
@@ -71,12 +71,11 @@ class Level(Scene):
 		# print(ChartInfo.clock.time())
 		for lane in self.notes:
 			for note in lane.values():
-				self.set_note_y(note)
+				note.update()
 
 	def on_note_visual_enter(self, note: Note) -> None:  # noqa: D102
 		print(f'Note Visible @ ~{ChartInfo.clock.time()}: {note.lane_num}, {note}')
 		curr_note = self.note_templates[note.lane_num](note)
-		self.set_note_y(curr_note)
 		self.notes[note.lane_num][note.note_num] = curr_note
 
 	def on_note_visual_exit(self, note: Note) -> None:  # noqa: D102
@@ -108,8 +107,6 @@ class Level(Scene):
 			functools.partial(
 				SkinlessNote,
 				x=self.get_lane_center(lane_num),
-				width=VisualInfo.note_width,
-				height=VisualInfo.note_height,
 				color=colors.WHITE,
 				scene=self,
 				group=self.note_group,

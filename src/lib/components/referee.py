@@ -111,7 +111,7 @@ class Referee(EventDispatcher):
 			else:
 				self.combo = 0
 
-		self.dispatch_event('on_stats_change', self.combo, self.acc)
+		self.dispatch_event('on_stats_change', self.combo, self.acc, self.judgements[-1])
 
 	def _on_hit(
 		self,

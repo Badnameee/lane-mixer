@@ -1,3 +1,3 @@
 from __future__ import annotations
 
-from . import cab
+from . import cab, stats_hud

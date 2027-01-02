@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from lib import judgement
+
 from ..ui.cab import Cab
-from ..ui.stats_HUD import StatsHUD
+from ..ui.stats_hud import StatsHUD
 
 if TYPE_CHECKING:
 	from ..scenes.level import Level
@@ -24,8 +26,8 @@ class UI:
 		self.cab = Cab(scene)
 		self.stats_hud = StatsHUD(scene)
 
-	def on_stats_change(self, combo: int, acc: float) -> None:  # noqa: D102
-		self.stats_hud.update(combo, acc)
+	def on_stats_change(self, combo: int, acc: float, last_judgement: judgement.Judgement) -> None:  # noqa: D102
+		self.stats_hud.update(combo, acc, last_judgement)
 
 	def on_start(self) -> None:  # noqa: D102
 		self.cab.reload()
